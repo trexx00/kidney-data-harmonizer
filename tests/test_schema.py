@@ -3,7 +3,7 @@ from datetime import date
 import pytest
 from pydantic import ValidationError
 
-from kidneyharm.schema import Provenance, Trial, TrialIntervention
+from kidneyharm.schema import AdverseEventReport, Provenance, ReportedDrug, Trial, TrialIntervention
 
 PROV = {
     "source": "ctgov",
@@ -24,6 +24,19 @@ def make_trial(**overrides):
         "conditions": ["Chronic Kidney Disease"],
     }
     return Trial(**{**fields, **overrides})
+
+def make_adverse_event_report(**overrides):
+    fields = {
+        **PROV,
+        "source": "openfda",
+        "source_record_id": "123456",
+        "safetyreportid": "123456",
+        "received_date": "20140312",
+        "reaction_terms": ["Acute kidney injury"],
+        "report_version": "21",
+        "age_years": "67.5"
+    }
+    return AdverseEventReport(**{**fields, **overrides})
 
 
 # --- Trial (guide Step 6: one valid, one invalid) ---------------------------
@@ -76,12 +89,38 @@ def test_intervention_keeps_raw_name():
 
 # --- FAERS models: yours to write --------------------------------------------
 
-@pytest.mark.skip(reason="TODO: write once AdverseEventReport has fields")
+#@pytest.mark.skip(reason="TODO: write once AdverseEventReport has fields")
 def test_adverse_event_report():
     """Ideas: valid report passes; received_date '20140312' becomes 2014-03-12
     (not a 1970 Unix timestamp); a bad date like '2014-13-01' fails."""
+    item = make_adverse_event_report()
+    assert item.safetyreportid == "123456"
+    assert item.received_date == date(2014, 3, 12)
+    assert item.report_version == 21
+    assert item.age_years == 67.5
+    assert item.source == "openfda"
+
+def test_adverse_event_report_rejects_bad_date():
+    with pytest.raises(ValidationError):
+        make_adverse_event_report(received_date="2014-13-01")
+
+def test_adverse_event_report_rejects_bad_age():
+    with pytest.raises(ValidationError):
+        make_adverse_event_report(age_years="not-a-number")
 
 
-@pytest.mark.skip(reason="TODO: write once ReportedDrug has fields")
-def test_reported_drug():
+
+
+#@pytest.mark.skip(reason="TODO: write once ReportedDrug has fields")
+def test_reported_drug_keeps_raw_name():
     """Ideas: drug_role 'suspect' passes; 'unknown' fails; drug_name_raw kept unchanged."""
+    item = ReportedDrug(**PROV, safetyreportid="123456",
+                        drug_name_raw="Empagliflozin 10 mg",
+                        drug_role="suspect")
+    assert item.drug_name_raw == "Empagliflozin 10 mg"  
+
+def test_reported_drug_rejects_unknown_role():
+    with pytest.raises(ValidationError):
+        ReportedDrug(**PROV, safetyreportid="123456",
+                     drug_name_raw="Empagliflozin 10 mg",
+                     drug_role="unknown")       

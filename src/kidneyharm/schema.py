@@ -8,7 +8,7 @@ and notes for each entity are in docs/SCHEMA.md.
 from datetime import date, datetime
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class Provenance(BaseModel):
@@ -40,7 +40,30 @@ class AdverseEventReport(Provenance):
     Optional: report_version, age_years. Put the unit in the field name.
     Watch out: received_date arrives as 'YYYYMMDD' text.
     """
+#     | Field | Type | Raw column | Notes |
+# |---|---|---|---|
+# | `safetyreportid` (key) | text | `safetyreportid` | Also the `source_record_id` |
+# | `received_date` (key) | date | `receivedate` | Raw value is `YYYYMMDD` text (#6) |
+# | `reaction_terms` (key) | list of text | `faers_reactions.reactionmeddrapt` | MedDRA preferred terms for the report |
+# | `report_version` | integer, optional | `safetyreportversion` | Used to keep one version per report (#10) |
+# | `age_years` | number, optional | `patient.patientonsetage` + `patient.patientonsetageunit` | Convert from the unit code (`801` = years, `802` = months, ...) (#7) |
+    safetyreportid: str
+    received_date: date
+    reaction_terms: list[str] = Field(min_length=1)
+    report_version: Optional[int] = None
+    age_years: Optional[float] = None
 
+    @field_validator("received_date", mode="before")
+    @classmethod
+    def parse_yyyymmdd(cls, value):
+        """FAERS dates are 'YYYYMMDD' text. Without this, Pydantic reads
+        '20140312' as a Unix timestamp (seconds since 1970)."""
+        if isinstance(value, str):
+            # strptime alone accepts '2014031' (7 digits), so check the length first.
+            if len(value) != 8 or not value.isdigit():
+                raise ValueError(f"expected YYYYMMDD, got {value!r}")
+            return datetime.strptime(value, "%Y%m%d").date()  # ValueError if not a real date
+        return value
 
 class ReportedDrug(Provenance):
     """TODO(you): one drug on a FAERS report. Same style as TrialIntervention.
@@ -48,3 +71,11 @@ class ReportedDrug(Provenance):
     Key fields (docs/SCHEMA.md): safetyreportid, drug_name_raw, drug_role.
     drug_role should only allow "suspect", "concomitant" or "interacting".
     """
+# | Field | Type | Raw column | Notes |
+# |---|---|---|---|
+# | `safetyreportid` (key) | text | `safetyreportid` | Links to `AdverseEventReport` |
+# | `drug_name_raw` (key) | text | `medicinalproduct` | Kept exactly as typed by the reporter; brand or generic, any language (#1, #2, #11) |
+# | `drug_role` (key) | `"suspect"`, `"concomitant"` or `"interacting"` | `drugcharacterization` | Raw codes are `1`, `2`, `3` |
+    safetyreportid: str
+    drug_name_raw: str
+    drug_role: Literal["suspect", "concomitant", "interacting"]
