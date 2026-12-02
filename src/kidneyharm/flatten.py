@@ -1,0 +1,148 @@
+"""Flatten one raw run into Parquet tables where every value is a string.
+
+Usage (from the repo root):
+    python -m kidneyharm.flatten              # latest run in data/raw/
+    python -m kidneyharm.flatten 20261202T041138Z
+
+Output: data/raw_tables/<run_id>/<table>.parquet
+
+No cleaning happens here. Numbers keep their original text (0.50 stays "0.50"),
+booleans stay "true"/"false", nulls stay null, and lists are kept as JSON text.
+Nested objects become dotted column names. Every row carries provenance
+columns (_run_id, _source_file, _record_index, and _item_index for child rows).
+"""
+
+import argparse
+import json
+from pathlib import Path
+
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+ROOT = Path(__file__).resolve().parents[2]
+RAW_DIR = ROOT / "data" / "raw"
+TABLES_DIR = ROOT / "data" / "raw_tables"
+
+
+class RawNumber(str):
+    """A JSON number kept exactly as it appeared in the file."""
+
+
+def load_raw(path: Path):
+    return json.loads(path.read_bytes(), parse_int=RawNumber, parse_float=RawNumber)
+
+
+def to_json_text(value) -> str:
+    """Re-emit a parsed value as JSON, keeping numbers as their original text."""
+    if value is None:
+        return "null"
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, RawNumber):
+        return str(value)
+    if isinstance(value, str):
+        return json.dumps(value, ensure_ascii=False)
+    if isinstance(value, list):
+        return "[" + ",".join(to_json_text(v) for v in value) + "]"
+    return "{" + ",".join(f"{json.dumps(k, ensure_ascii=False)}:{to_json_text(v)}"
+                          for k, v in value.items()) + "}"
+
+
+def to_text(value) -> str | None:
+    """A scalar as text; lists as JSON text; None stays None."""
+    if value is None:
+        return None
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, str):  # includes RawNumber
+        return str(value)
+    return to_json_text(value)
+
+
+def flatten(obj: dict, prefix: str = "", out: dict | None = None) -> dict:
+    """{"a": {"b": 1}} -> {"a.b": "1"}. Lists are not exploded."""
+    out = {} if out is None else out
+    for key, value in obj.items():
+        name = f"{prefix}{key}"
+        if isinstance(value, dict):
+            flatten(value, f"{name}.", out)
+        else:
+            out[name] = to_text(value)
+    return out
+
+
+def get_path(obj: dict, path: str):
+    for key in path.split("."):
+        obj = (obj or {}).get(key)
+    return obj
+
+
+def provenance(run_id: str, source_file: str, record_index: int, item_index=None) -> dict:
+    row = {"_run_id": run_id, "_source_file": source_file, "_record_index": str(record_index)}
+    if item_index is not None:
+        row["_item_index"] = str(item_index)
+    return row
+
+
+def write_table(rows: list[dict], path: Path) -> None:
+    columns = list(dict.fromkeys(col for row in rows for col in row))  # first-seen order
+    schema = pa.schema([(col, pa.string()) for col in columns])
+    pq.write_table(pa.Table.from_pylist(rows, schema=schema), path)
+
+
+def iter_pages(source: str, run_id: str):
+    run_dir = RAW_DIR / source / run_id
+    manifest = json.loads((run_dir / "manifest.json").read_text())
+    for entry in manifest["files"]:
+        yield f"{source}/{run_id}/{entry['file']}", load_raw(run_dir / entry["file"])
+
+
+def flatten_ctgov(run_id: str) -> dict[str, list[dict]]:
+    studies, interventions = [], []
+    for source_file, page in iter_pages("ctgov", run_id):
+        for i, study in enumerate(page.get("studies", [])):
+            nct_id = to_text(get_path(study, "protocolSection.identificationModule.nctId"))
+            studies.append({**provenance(run_id, source_file, i), **flatten(study)})
+            items = get_path(study, "protocolSection.armsInterventionsModule.interventions") or []
+            for j, item in enumerate(items):
+                interventions.append({**provenance(run_id, source_file, i, j),
+                                      "nct_id": nct_id, **flatten(item)})
+    return {"ctgov_studies": studies, "ctgov_interventions": interventions}
+
+
+def flatten_openfda(run_id: str) -> dict[str, list[dict]]:
+    reports, drugs, reactions = [], [], []
+    for source_file, page in iter_pages("openfda", run_id):
+        for i, report in enumerate(page.get("results", [])):
+            report_id = to_text(report.get("safetyreportid"))
+            reports.append({**provenance(run_id, source_file, i), **flatten(report)})
+            for table, key in ((drugs, "drug"), (reactions, "reaction")):
+                for j, item in enumerate(get_path(report, f"patient.{key}") or []):
+                    table.append({**provenance(run_id, source_file, i, j),
+                                  "safetyreportid": report_id, **flatten(item)})
+    return {"faers_reports": reports, "faers_drugs": drugs, "faers_reactions": reactions}
+
+
+def latest_run_id() -> str:
+    runs = sorted(p.name for p in (RAW_DIR / "ctgov").iterdir() if (p / "manifest.json").exists())
+    if not runs:
+        raise SystemExit("No complete runs in data/raw/ctgov. Run python -m kidneyharm.fetch first.")
+    return runs[-1]
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("run_id", nargs="?", help="defaults to the latest complete run")
+    run_id = parser.parse_args().run_id or latest_run_id()
+
+    out_dir = TABLES_DIR / run_id
+    out_dir.mkdir(parents=True, exist_ok=True)
+    print(f"run_id: {run_id}")
+    for tables in (flatten_ctgov(run_id), flatten_openfda(run_id)):
+        for name, rows in tables.items():
+            write_table(rows, out_dir / f"{name}.parquet")
+            print(f"  {name}: {len(rows)} rows")
+
+
+if __name__ == "__main__":
+    main()
