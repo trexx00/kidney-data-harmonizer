@@ -226,3 +226,4 @@ __marimo__/
 # Big Files & virtual environment
 .venv/
 data/raw/
+data/raw_tables/
