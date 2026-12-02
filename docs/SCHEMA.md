@@ -24,6 +24,15 @@ Every row in every table carries these fields:
 | `run_id` | text | The fetch run, for example `20261202T041138Z-a1b2c3` (UTC time plus a random suffix). One run covers both sources. |
 | `transform_version` | text | Version of the code that produced the row, so output can be traced to the code that made it |
 
+The raw tables also carry:
+
+| Column | Meaning |
+|---|---|
+| `search_term` | FAERS rows only: the reaction term whose search returned this row. A report found by more than one term appears once per term. |
+| `_source_file` | The raw page the row came from, for example `openfda/<run_id>/acute-kidney-injury_page_0001.json` |
+| `_record_index` | The record's position in that page |
+| `_item_index` | Child rows only (interventions, drugs, reactions): position within the parent record |
+
 Later, normalized tables will add `drug_rxcui`, `match_method` and `match_confidence` (Session 3).
 
 ## Entities

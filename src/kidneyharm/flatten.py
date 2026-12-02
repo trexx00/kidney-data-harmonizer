@@ -2,18 +2,23 @@
 
 Usage (from the repo root):
     python -m kidneyharm.flatten              # latest run in data/raw/
-    python -m kidneyharm.flatten 20261202T041138Z
+    python -m kidneyharm.flatten 20261202T063948Z-24b420
 
 Output: data/raw_tables/<run_id>/<table>.parquet
 
 No cleaning happens here. Numbers keep their original text (0.50 stays "0.50"),
 booleans stay "true"/"false", nulls stay null, and lists are kept as JSON text.
-Nested objects become dotted column names. Every row carries provenance
-columns (_run_id, _source_file, _record_index, and _item_index for child rows).
+Nested objects become dotted column names.
+
+Every row carries the provenance columns from docs/SCHEMA.md: source,
+source_record_id, retrieved_at, run_id, transform_version. FAERS rows also get
+search_term. _source_file, _record_index and _item_index (child rows) point to
+the exact page and position the row came from.
 """
 
 import argparse
 import json
+from importlib.metadata import version
 from pathlib import Path
 
 import pyarrow as pa
@@ -77,11 +82,22 @@ def get_path(obj: dict, path: str):
     return obj
 
 
-def provenance(run_id: str, source_file: str, record_index: int, item_index=None) -> dict:
-    row = {"_run_id": run_id, "_source_file": source_file, "_record_index": str(record_index)}
+TRANSFORM_VERSION = version("kidneyharm")  # from pyproject.toml
+
+
+def make_row(page_info: dict, record_id, record_index: int, fields: dict,
+             item_index=None, **link) -> dict:
+    """Provenance columns first, then any link column (nct_id / safetyreportid),
+    then the flattened raw fields. Stops if a raw field name would overwrite
+    a provenance column."""
+    row = {**page_info, "source_record_id": record_id, "_record_index": str(record_index)}
     if item_index is not None:
         row["_item_index"] = str(item_index)
-    return row
+    row.update(link)
+    clash = row.keys() & fields.keys()
+    if clash:
+        raise ValueError(f"raw field(s) {sorted(clash)} clash with provenance columns")
+    return {**row, **fields}
 
 
 def write_table(rows: list[dict], path: Path) -> None:
@@ -91,35 +107,46 @@ def write_table(rows: list[dict], path: Path) -> None:
 
 
 def iter_pages(source: str, run_id: str):
+    """Yield (page_info, parsed page) for each file in the run's manifest.
+    page_info holds the provenance columns shared by every row on that page."""
     run_dir = RAW_DIR / source / run_id
     manifest = json.loads((run_dir / "manifest.json").read_text())
     for entry in manifest["files"]:
-        yield f"{source}/{run_id}/{entry['file']}", load_raw(run_dir / entry["file"])
+        page_info = {
+            "source": source,
+            "retrieved_at": manifest["retrieved_at"],
+            "run_id": manifest["run_id"],
+            "transform_version": TRANSFORM_VERSION,
+            "_source_file": f"{source}/{run_id}/{entry['file']}",
+        }
+        if "term" in entry:  # openFDA: the reaction term this page was searched for
+            page_info["search_term"] = entry["term"]
+        yield page_info, load_raw(run_dir / entry["file"])
 
 
 def flatten_ctgov(run_id: str) -> dict[str, list[dict]]:
     studies, interventions = [], []
-    for source_file, page in iter_pages("ctgov", run_id):
+    for page_info, page in iter_pages("ctgov", run_id):
         for i, study in enumerate(page.get("studies", [])):
             nct_id = to_text(get_path(study, "protocolSection.identificationModule.nctId"))
-            studies.append({**provenance(run_id, source_file, i), **flatten(study)})
+            studies.append(make_row(page_info, nct_id, i, flatten(study)))
             items = get_path(study, "protocolSection.armsInterventionsModule.interventions") or []
             for j, item in enumerate(items):
-                interventions.append({**provenance(run_id, source_file, i, j),
-                                      "nct_id": nct_id, **flatten(item)})
+                interventions.append(make_row(page_info, nct_id, i, flatten(item),
+                                              item_index=j, nct_id=nct_id))
     return {"ctgov_studies": studies, "ctgov_interventions": interventions}
 
 
 def flatten_openfda(run_id: str) -> dict[str, list[dict]]:
     reports, drugs, reactions = [], [], []
-    for source_file, page in iter_pages("openfda", run_id):
+    for page_info, page in iter_pages("openfda", run_id):
         for i, report in enumerate(page.get("results", [])):
             report_id = to_text(report.get("safetyreportid"))
-            reports.append({**provenance(run_id, source_file, i), **flatten(report)})
+            reports.append(make_row(page_info, report_id, i, flatten(report)))
             for table, key in ((drugs, "drug"), (reactions, "reaction")):
                 for j, item in enumerate(get_path(report, f"patient.{key}") or []):
-                    table.append({**provenance(run_id, source_file, i, j),
-                                  "safetyreportid": report_id, **flatten(item)})
+                    table.append(make_row(page_info, report_id, i, flatten(item),
+                                          item_index=j, safetyreportid=report_id))
     return {"faers_reports": reports, "faers_drugs": drugs, "faers_reactions": reactions}
 
 
