@@ -119,7 +119,8 @@ def fetch_openfda(run_id: str, terms: list[str], max_pages: int) -> Path:
             if r.status_code == 404:  # openFDA's answer for "no more results"
                 break
             r.raise_for_status()
-            name = f"{slug(term)}_page_{page:04d}.json"
+            page_ordinal = len(files) + 1
+            name = f"{slug(term)}_page_{page_ordinal:04d}.json"
             files.append(save_page(run_dir, name, r, term=term))
             if skip + OPENFDA_LIMIT >= r.json()["meta"]["results"]["total"]:
                 break

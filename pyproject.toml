@@ -7,7 +7,7 @@ name = "kidneyharm"
 version = "0.1.0"
 description = "Small public-data project: kidney disease trials and FAERS adverse event reports, harmonized."
 requires-python = ">=3.11"
-dependencies = ["pandas", "pyarrow", "pydantic", "requests"]
+dependencies = ["pandas", "pyarrow", "pydantic>=2", "requests"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

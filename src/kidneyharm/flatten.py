@@ -151,9 +151,13 @@ def flatten_openfda(run_id: str) -> dict[str, list[dict]]:
 
 
 def latest_run_id() -> str:
-    runs = sorted(p.name for p in (RAW_DIR / "ctgov").iterdir() if (p / "manifest.json").exists())
+    runs = sorted(
+        p.name for p in (RAW_DIR / "ctgov").iterdir()
+        if (p / "manifest.json").exists()
+        and (RAW_DIR / "openfda" / p.name / "manifest.json").exists()
+    )
     if not runs:
-        raise SystemExit("No complete runs in data/raw/ctgov. Run python -m kidneyharm.fetch first.")
+        raise SystemExit("No complete runs in data/raw/. Run python -m kidneyharm.fetch first.")
     return runs[-1]
 
 

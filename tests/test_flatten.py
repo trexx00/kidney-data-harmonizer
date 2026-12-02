@@ -86,3 +86,34 @@ def test_raw_field_cannot_overwrite_provenance():
     page_info = {"source": "openfda", "run_id": RUN_ID}
     with pytest.raises(ValueError, match="clash"):
         flatten_mod.make_row(page_info, "1", 0, {"source": "raw value"})
+
+
+def test_latest_run_requires_both_source_manifests(tmp_path, monkeypatch):
+    ctgov_dir = tmp_path / "ctgov"
+    openfda_dir = tmp_path / "openfda"
+    for source_dir in (ctgov_dir, openfda_dir):
+        source_dir.mkdir()
+    for run_id in ("20261201T000000Z-older", "20261202T000000Z-incomplete"):
+        (ctgov_dir / run_id).mkdir()
+        (ctgov_dir / run_id / "manifest.json").touch()
+    (openfda_dir / "20261201T000000Z-older").mkdir()
+    (openfda_dir / "20261201T000000Z-older" / "manifest.json").touch()
+
+    monkeypatch.setattr(flatten_mod, "RAW_DIR", tmp_path)
+
+    assert flatten_mod.latest_run_id() == "20261201T000000Z-older"
+
+
+def test_latest_run_requires_openfda_manifest(tmp_path, monkeypatch):
+    ctgov_dir = tmp_path / "ctgov"
+    ctgov_dir.mkdir(parents=True)
+    run_id = "20261202T000000Z-incomplete"
+    run_dir = ctgov_dir / run_id
+    run_dir.mkdir()
+    (run_dir / "manifest.json").touch()
+    (tmp_path / "openfda").mkdir()
+
+    monkeypatch.setattr(flatten_mod, "RAW_DIR", tmp_path)
+
+    with pytest.raises(SystemExit, match="No complete runs"):
+        flatten_mod.latest_run_id()
