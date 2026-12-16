@@ -16,7 +16,7 @@ from historystatus.json, so obsolete brands still roll up to ingredients.
 
 This module only records facts (exact ID, approximate candidate and score,
 concept type and status, ingredients). Deciding which match tier applies is in
-matching.py (Step 3).
+matching.py.
 """
 
 import json
@@ -110,9 +110,11 @@ class RxNormClient:
         h = self.get(f"rxcui/{rxcui}/historystatus.json").get("rxcuiStatusHistory") or {}
         attrs = h.get("attributes") or {}
         derived = h.get("derivedConcepts") or {}
+        name = attrs.get("name") or None
         return {
             "status": (h.get("metaData") or {}).get("status"),
-            "name": attrs.get("name") or None,
+            # NLM may not republish names from licensed sources (MMSL): placeholder only
+            "name": None if name == "PROPRIETARY" else name,
             "tty": attrs.get("tty") or None,
             "ingredients": [
                 {"rxcui": c["ingredientRxcui"], "name": c["ingredientName"]}
