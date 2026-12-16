@@ -1,0 +1,202 @@
+[
+ {
+  "endpoint": "rxcui.json",
+  "query": "{\"name\": \"januvia\"}",
+  "body": "{\"idGroup\":{\"rxnormId\":[\"638596\"]}}"
+ },
+ {
+  "endpoint": "rxcui/638596/properties.json",
+  "query": "{}",
+  "body": "{\"properties\":{\"rxcui\":\"638596\",\"name\":\"Januvia\",\"synonym\":\"\",\"tty\":\"BN\",\"language\":\"ENG\",\"suppress\":\"N\",\"umlscui\":\"\"}}"
+ },
+ {
+  "endpoint": "rxcui/638596/related.json",
+  "query": "{\"tty\": \"IN\"}",
+  "body": "{\"relatedGroup\":{\"rxcui\":null,\"conceptGroup\":[{\"tty\":\"IN\",\"conceptProperties\":[{\"rxcui\":\"593411\",\"name\":\"sitagliptin\",\"synonym\":\"\",\"tty\":\"IN\",\"language\":\"ENG\",\"suppress\":\"N\",\"umlscui\":\"\"}]}]}}"
+ },
+ {
+  "endpoint": "rxcui.json",
+  "query": "{\"name\": \"metformin hydrochloride\"}",
+  "body": "{\"idGroup\":{\"rxnormId\":[\"235743\"]}}"
+ },
+ {
+  "endpoint": "rxcui/235743/properties.json",
+  "query": "{}",
+  "body": "{\"properties\":{\"rxcui\":\"235743\",\"name\":\"metformin hydrochloride\",\"synonym\":\"\",\"tty\":\"PIN\",\"language\":\"ENG\",\"suppress\":\"N\",\"umlscui\":\"\"}}"
+ },
+ {
+  "endpoint": "rxcui/235743/related.json",
+  "query": "{\"tty\": \"IN\"}",
+  "body": "{\"relatedGroup\":{\"rxcui\":null,\"conceptGroup\":[{\"tty\":\"IN\",\"conceptProperties\":[{\"rxcui\":\"6809\",\"name\":\"metformin\",\"synonym\":\"\",\"tty\":\"IN\",\"language\":\"ENG\",\"suppress\":\"N\",\"umlscui\":\"\"}]}]}}"
+ },
+ {
+  "endpoint": "rxcui.json",
+  "query": "{\"name\": \"acetaminophen / hydrocodone\"}",
+  "body": "{\"idGroup\":{\"rxnormId\":[\"214182\"]}}"
+ },
+ {
+  "endpoint": "rxcui/214182/properties.json",
+  "query": "{}",
+  "body": "{\"properties\":{\"rxcui\":\"214182\",\"name\":\"acetaminophen / hydrocodone\",\"synonym\":\"\",\"tty\":\"MIN\",\"language\":\"ENG\",\"suppress\":\"N\",\"umlscui\":\"\"}}"
+ },
+ {
+  "endpoint": "rxcui/214182/related.json",
+  "query": "{\"tty\": \"IN\"}",
+  "body": "{\"relatedGroup\":{\"rxcui\":null,\"conceptGroup\":[{\"tty\":\"IN\",\"conceptProperties\":[{\"rxcui\":\"161\",\"name\":\"acetaminophen\",\"synonym\":\"\",\"tty\":\"IN\",\"language\":\"ENG\",\"suppress\":\"N\",\"umlscui\":\"\"},{\"rxcui\":\"5489\",\"name\":\"hydrocodone\",\"synonym\":\"\",\"tty\":\"IN\",\"language\":\"ENG\",\"suppress\":\"N\",\"umlscui\":\"\"}]}]}}"
+ },
+ {
+  "endpoint": "rxcui.json",
+  "query": "{\"name\": \"lasix\"}",
+  "body": "{\"idGroup\":{\"rxnormId\":[\"202991\"]}}"
+ },
+ {
+  "endpoint": "rxcui/202991/properties.json",
+  "query": "{}",
+  "body": "{\"properties\":{\"rxcui\":\"202991\",\"name\":\"Lasix\",\"synonym\":\"\",\"tty\":\"BN\",\"language\":\"ENG\",\"suppress\":\"N\",\"umlscui\":\"\"}}"
+ },
+ {
+  "endpoint": "rxcui/202991/related.json",
+  "query": "{\"tty\": \"IN\"}",
+  "body": "{\"relatedGroup\":{\"rxcui\":null,\"conceptGroup\":[{\"tty\":\"IN\",\"conceptProperties\":[{\"rxcui\":\"4603\",\"name\":\"furosemide\",\"synonym\":\"\",\"tty\":\"IN\",\"language\":\"ENG\",\"suppress\":\"N\",\"umlscui\":\"\"}]}]}}"
+ },
+ {
+  "endpoint": "rxcui.json",
+  "query": "{\"name\": \"inexium\"}",
+  "body": "{\"idGroup\":{}}"
+ },
+ {
+  "endpoint": "approximateTerm.json",
+  "query": "{\"maxEntries\": 1, \"term\": \"inexium\"}",
+  "body": "{\"approximateGroup\":{\"inputTerm\":null,\"candidate\":[{\"rxcui\":\"284799\",\"rxaui\":\"1359046\",\"score\":\"8.25976848602295\",\"rank\":\"1\",\"name\":\"Nexium\",\"source\":\"RXNORM\"},{\"rxcui\":\"284799\",\"rxaui\":\"3808267\",\"score\":\"8.25976848602295\",\"rank\":\"1\",\"source\":\"MMSL\"}]}}"
+ },
+ {
+  "endpoint": "rxcui/284799/properties.json",
+  "query": "{}",
+  "body": "{\"properties\":{\"rxcui\":\"284799\",\"name\":\"Nexium\",\"synonym\":\"\",\"tty\":\"BN\",\"language\":\"ENG\",\"suppress\":\"N\",\"umlscui\":\"\"}}"
+ },
+ {
+  "endpoint": "rxcui/284799/related.json",
+  "query": "{\"tty\": \"IN\"}",
+  "body": "{\"relatedGroup\":{\"rxcui\":null,\"conceptGroup\":[{\"tty\":\"IN\",\"conceptProperties\":[{\"rxcui\":\"283742\",\"name\":\"esomeprazole\",\"synonym\":\"\",\"tty\":\"IN\",\"language\":\"ENG\",\"suppress\":\"N\",\"umlscui\":\"\"}]}]}}"
+ },
+ {
+  "endpoint": "rxcui.json",
+  "query": "{\"name\": \"lasilix\"}",
+  "body": "{\"idGroup\":{}}"
+ },
+ {
+  "endpoint": "approximateTerm.json",
+  "query": "{\"maxEntries\": 1, \"term\": \"lasilix\"}",
+  "body": "{\"approximateGroup\":{\"inputTerm\":null}}"
+ },
+ {
+  "endpoint": "rxcui.json",
+  "query": "{\"name\": \"lortab\"}",
+  "body": "{\"idGroup\":{}}"
+ },
+ {
+  "endpoint": "approximateTerm.json",
+  "query": "{\"maxEntries\": 1, \"term\": \"lortab\"}",
+  "body": "{\"approximateGroup\":{\"inputTerm\":null,\"candidate\":[{\"rxcui\":\"144254\",\"rxaui\":\"953429\",\"score\":\"8.3685884475708\",\"rank\":\"1\",\"source\":\"MMSL\"},{\"rxcui\":\"144254\",\"rxaui\":\"953430\",\"score\":\"8.3685884475708\",\"rank\":\"1\",\"name\":\"Lortab\",\"source\":\"RXNORM\"}]}}"
+ },
+ {
+  "endpoint": "rxcui/144254/properties.json",
+  "query": "{}",
+  "body": "{}"
+ },
+ {
+  "endpoint": "rxcui/144254/historystatus.json",
+  "query": "{}",
+  "body": "{\"rxcuiStatusHistory\":{\"metaData\":{\"status\":\"Obsolete\",\"source\":\"RXNORM\",\"releaseStartDate\":\"042005\",\"releaseEndDate\":\"\",\"isCurrent\":\"NO\",\"activeStartDate\":\"042005\",\"activeEndDate\":\"062026\",\"remappedDate\":\"\"},\"attributes\":{\"rxcui\":\"144254\",\"name\":\"Lortab\",\"tty\":\"BN\",\"isMultipleIngredient\":\"YES\",\"isBranded\":\"YES\"},\"definitionalFeatures\":{},\"pack\":{},\"derivedConcepts\":{\"ingredientConcept\":[{\"ingredientRxcui\":\"161\",\"ingredientName\":\"acetaminophen\"},{\"ingredientRxcui\":\"5489\",\"ingredientName\":\"hydrocodone\"}]}}}"
+ },
+ {
+  "endpoint": "rxcui.json",
+  "query": "{\"name\": \"furosemide\"}",
+  "body": "{\"idGroup\":{\"rxnormId\":[\"4603\"]}}"
+ },
+ {
+  "endpoint": "rxcui/4603/properties.json",
+  "query": "{}",
+  "body": "{\"properties\":{\"rxcui\":\"4603\",\"name\":\"furosemide\",\"synonym\":\"\",\"tty\":\"IN\",\"language\":\"ENG\",\"suppress\":\"N\",\"umlscui\":\"\"}}"
+ },
+ {
+  "endpoint": "rxcui/4603/related.json",
+  "query": "{\"tty\": \"IN\"}",
+  "body": "{\"relatedGroup\":{\"rxcui\":null,\"conceptGroup\":[{\"tty\":\"IN\",\"conceptProperties\":[{\"rxcui\":\"4603\",\"name\":\"furosemide\",\"synonym\":\"\",\"tty\":\"IN\",\"language\":\"ENG\",\"suppress\":\"N\",\"umlscui\":\"\"}]}]}}"
+ },
+ {
+  "endpoint": "rxcui.json",
+  "query": "{\"name\": \"sandimmun\"}",
+  "body": "{\"idGroup\":{}}"
+ },
+ {
+  "endpoint": "approximateTerm.json",
+  "query": "{\"maxEntries\": 1, \"term\": \"sandimmun\"}",
+  "body": "{\"approximateGroup\":{\"inputTerm\":null,\"candidate\":[{\"rxcui\":\"202816\",\"rxaui\":\"1136714\",\"score\":\"13.798409461975098\",\"rank\":\"1\",\"name\":\"Sandimmune\",\"source\":\"RXNORM\"},{\"rxcui\":\"202816\",\"rxaui\":\"3808661\",\"score\":\"13.798409461975098\",\"rank\":\"1\",\"source\":\"MMSL\"}]}}"
+ },
+ {
+  "endpoint": "rxcui/202816/properties.json",
+  "query": "{}",
+  "body": "{\"properties\":{\"rxcui\":\"202816\",\"name\":\"Sandimmune\",\"synonym\":\"\",\"tty\":\"BN\",\"language\":\"ENG\",\"suppress\":\"N\",\"umlscui\":\"\"}}"
+ },
+ {
+  "endpoint": "rxcui/202816/related.json",
+  "query": "{\"tty\": \"IN\"}",
+  "body": "{\"relatedGroup\":{\"rxcui\":null,\"conceptGroup\":[{\"tty\":\"IN\",\"conceptProperties\":[{\"rxcui\":\"3008\",\"name\":\"cyclosporine\",\"synonym\":\"\",\"tty\":\"IN\",\"language\":\"ENG\",\"suppress\":\"N\",\"umlscui\":\"\"}]}]}}"
+ },
+ {
+  "endpoint": "rxcui.json",
+  "query": "{\"name\": \"esomeprazole sodium\"}",
+  "body": "{\"idGroup\":{\"rxnormId\":[\"1294569\"]}}"
+ },
+ {
+  "endpoint": "rxcui/1294569/properties.json",
+  "query": "{}",
+  "body": "{\"properties\":{\"rxcui\":\"1294569\",\"name\":\"esomeprazole sodium\",\"synonym\":\"\",\"tty\":\"PIN\",\"language\":\"ENG\",\"suppress\":\"N\",\"umlscui\":\"\"}}"
+ },
+ {
+  "endpoint": "rxcui/1294569/related.json",
+  "query": "{\"tty\": \"IN\"}",
+  "body": "{\"relatedGroup\":{\"rxcui\":null,\"conceptGroup\":[{\"tty\":\"IN\",\"conceptProperties\":[{\"rxcui\":\"283742\",\"name\":\"esomeprazole\",\"synonym\":\"\",\"tty\":\"IN\",\"language\":\"ENG\",\"suppress\":\"N\",\"umlscui\":\"\"}]}]}}"
+ },
+ {
+  "endpoint": "rxcui.json",
+  "query": "{\"name\": \"pepcid ac\"}",
+  "body": "{\"idGroup\":{}}"
+ },
+ {
+  "endpoint": "approximateTerm.json",
+  "query": "{\"maxEntries\": 1, \"term\": \"pepcid ac\"}",
+  "body": "{\"approximateGroup\":{\"inputTerm\":null,\"candidate\":[{\"rxcui\":\"152211\",\"rxaui\":\"1001587\",\"score\":\"15.173585891723633\",\"rank\":\"1\",\"source\":\"MMSL\"}]}}"
+ },
+ {
+  "endpoint": "rxcui/152211/properties.json",
+  "query": "{}",
+  "body": "{}"
+ },
+ {
+  "endpoint": "rxcui/152211/historystatus.json",
+  "query": "{}",
+  "body": "{\"rxcuiStatusHistory\":{\"metaData\":{\"status\":\"NotCurrent\",\"source\":\"MMSL\",\"releaseStartDate\":\"042005\",\"releaseEndDate\":\"\",\"isCurrent\":\"NO\",\"activeStartDate\":\"\",\"activeEndDate\":\"\",\"remappedDate\":\"\"},\"attributes\":{\"rxcui\":\"152211\",\"name\":\"PROPRIETARY\",\"tty\":\"BN\",\"isMultipleIngredient\":\"\",\"isBranded\":\"\"},\"definitionalFeatures\":{},\"pack\":{},\"derivedConcepts\":{}}}"
+ },
+ {
+  "endpoint": "rxcui.json",
+  "query": "{\"name\": \"hydrocodone bitartrate / acetaminophen\"}",
+  "body": "{\"idGroup\":{}}"
+ },
+ {
+  "endpoint": "approximateTerm.json",
+  "query": "{\"maxEntries\": 1, \"term\": \"hydrocodone bitartrate / acetaminophen\"}",
+  "body": "{\"approximateGroup\":{\"inputTerm\":null,\"candidate\":[{\"rxcui\":\"214964\",\"rxaui\":\"8702995\",\"score\":\"15.300108264923097\",\"rank\":\"1\",\"source\":\"MMSL\"}]}}"
+ },
+ {
+  "endpoint": "rxcui/214964/properties.json",
+  "query": "{}",
+  "body": "{}"
+ },
+ {
+  "endpoint": "rxcui/214964/historystatus.json",
+  "query": "{}",
+  "body": "{\"rxcuiStatusHistory\":{\"metaData\":{\"status\":\"NotCurrent\",\"source\":\"MMSL\",\"releaseStartDate\":\"042005\",\"releaseEndDate\":\"\",\"isCurrent\":\"NO\",\"activeStartDate\":\"\",\"activeEndDate\":\"\",\"remappedDate\":\"\"},\"attributes\":{\"rxcui\":\"214964\",\"name\":\"PROPRIETARY\",\"tty\":\"\",\"isMultipleIngredient\":\"\",\"isBranded\":\"\"},\"definitionalFeatures\":{},\"pack\":{},\"derivedConcepts\":{}}}"
+ }
+]

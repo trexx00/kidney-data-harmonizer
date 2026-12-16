@@ -1,0 +1,71 @@
+name,score,rxcui,matched,tty,status,ingredients,band,correct
+kremezin,0.43,1300276,menthol 110 MG/ML / methyl salicylate 310 MG/ML Topical Cream,SCD,Active,"methyl salicylate, menthol","(0, 6]",n
+kivexa,0.58,311724,minoxidil 50 MG/ML Topical Solution,SCD,Active,minoxidil,"(0, 6]",n
+tahor,1.08,2629305,Pegylated recombinant interleukin-2 THOR-707,,NotCurrent,,"(0, 6]",
+aracytine,1.71,3041,cytarabine,IN,Active,cytarabine,"(0, 6]",y
+pantoloc,1.9,1858437,Pantol,,NotCurrent,,"(0, 6]",
+cardioaspirin,1.98,20117,carbasalate calcium,,NotCurrent,,"(0, 6]",
+15,2.24,283678,quaternium-15,IN,Active,quaternium-15,"(0, 6]",n
+vasolan,3.21,220764,Vasodilan,BN,Obsolete,isoxsuprine,"(0, 6]",y
+stemitil,3.61,152385,Stemetil,BN,Obsolete,prochlorperazine,"(0, 6]",n
+neutrogin,4.08,218716,PROPRIETARY,,NotCurrent,,"(0, 6]",
+advacal,6.07,1131880,PROPRIETARY,,NotCurrent,,"(6, 8]",
+inhaled ff / gw642444m,6.17,2631753,FF-10501-01,,NotCurrent,,"(6, 8]",
+open-label extension pls240,6.34,2198494,BOTTLE OPENER,,NotCurrent,,"(6, 8]",
+opc-41061,6.37,218893,Opcon-A,BN,Active,"naphazoline, pheniramine","(6, 8]",y
+cycler tubing,6.61,733745,TUBE,,NotCurrent,,"(6, 8]",
+lendormin,7.18,152413,Tenormin,BN,Active,atenolol,"(6, 8]",n
+nana salve,7.34,215714,Boyol Salve,BN,Obsolete,ichthammol,"(6, 8]",y
+prothiazine,7.83,8348,pipothiazine,IN,Active,pipothiazine,"(6, 8]",n
+pregablin,7.92,187832,pregabalin,IN,Active,pregabalin,"(6, 8]",y
+antidepressant,8.0,927,ANTIDEPRESSANTS,,NotCurrent,,"(6, 8]",
+basen,8.3,2056792,PROPRIETARY,,NotCurrent,,"(8, 10]",
+lortab,8.37,144254,Lortab,BN,Obsolete,"acetaminophen, hydrocodone","(8, 10]",y
+dethamycin,8.49,1146880,Dermamycin,BN,Active,diphenhydramine,"(8, 10]",n
+miya-bm,8.49,2169504,BMS-830216,,NotCurrent,,"(8, 10]",
+ditropan,8.75,151651,Ditropan,BN,Obsolete,oxybutynin,"(8, 10]",y
+g,8.76,2740590,PROPRIETARY,,NotCurrent,,"(8, 10]",
+asacol,9.38,196496,Asacol,BN,Obsolete,mesalamine,"(8, 10]",y
+lunacalcipol 180,9.64,2728028,Lunacalcipol,,NotCurrent,,"(8, 10]",
+ciproxin,9.77,151517,Ciproxin,BN,Obsolete,ciprofloxacin,"(8, 10]",y
+calcitrol,9.94,1894,calcitriol,IN,Active,calcitriol,"(8, 10]",y
+primperan,10.15,71504,Primperan,BN,Obsolete,metoclopramide,"(10, 12]",y
+kefzol,10.34,203482,PROPRIETARY,BN,NotCurrent,,"(10, 12]",
+ropivacine hydrochloride,10.39,236539,ropivacaine hydrochloride,PIN,Active,ropivacaine,"(10, 12]",y
+treatment b,10.42,214982,Acne Treatment,BN,Obsolete,benzoyl peroxide,"(10, 12]",n
+less intensive,10.95,827176,Dramamine Less Drowsy,BN,Active,meclizine,"(10, 12]",n
+hrs-1780 ; itraconazole ; rifampicin,11.2,28031,itraconazole,IN,Active,itraconazole,"(10, 12]",n
+treatment a,11.63,214902,PROPRIETARY,,NotCurrent,,"(10, 12]",
+aclasta,11.64,707706,PROPRIETARY,,NotCurrent,,"(10, 12]",
+salofalk,11.64,1805520,PROPRIETARY,,NotCurrent,,"(10, 12]",
+zibotentan,11.64,871495,Zibotentan,,NotCurrent,,"(10, 12]",
+erythropoietin alfa,12.25,105694,epoetin alfa,IN,Active,epoetin alfa,"(12, 14]",y
+apo-trazodone,12.45,10737,trazodone,IN,Active,trazodone,"(12, 14]",y
+cinnamon supplements,12.56,285245,cinnamon preparation,IN,Active,cinnamon preparation,"(12, 14]",y
+placebos,12.94,8375,placebo,IN,Active,placebo,"(12, 14]",y
+leflunomide / prednisone / d,13.49,27169,leflunomide,IN,Active,leflunomide,"(12, 14]",y
+romiplostim - khk,13.74,805452,romiplostim,IN,Active,romiplostim,"(12, 14]",y
+sandimmun,13.8,202816,Sandimmune,BN,Active,cyclosporine,"(12, 14]",y
+tylenol cold,13.82,220565,PROPRIETARY,BN,NotCurrent,,"(12, 14]",
+anusol,13.89,128774,Anusol,BN,Obsolete,"zinc oxide, pramoxine","(12, 14]",y
+pegylated interferon,13.93,253453,peginterferon alfa-2b,IN,Active,peginterferon alfa-2b,"(12, 14]",y
+exemestan,14.07,258494,exemestane,IN,Active,exemestane,"(14, 16]",y
+belatacept li,14.32,1112973,belatacept,IN,Active,belatacept,"(14, 16]",y
+calcium vitamin d,14.81,215839,CALCIUM/VITAMIN D,,NotCurrent,,"(14, 16]",
+calcium\vitamin d,14.81,215839,CALCIUM/VITAMIN D,,NotCurrent,,"(14, 16]",
+loxoprofen na,14.91,28908,loxoprofen,IN,Active,loxoprofen,"(14, 16]",y
+maalox antacid,14.96,607748,Maalox Antacid Barrier,BN,Obsolete,calcium carbonate,"(14, 16]",y
+docusate / senna,14.99,1008340,"docusate / sennosides, USP",MIN,Active,"sennosides, USP, docusate","(14, 16]",y
+pepcid ac,15.17,152211,PROPRIETARY,BN,NotCurrent,,"(14, 16]",n
+losartan / hydrochlorothiazide,15.43,214619,hydrochlorothiazide / losartan,MIN,Active,"losartan, hydrochlorothiazide","(14, 16]",y
+stool softener,15.7,346233,PROPRIETARY,BN,NotCurrent,,"(14, 16]",n
+delapril hydrochloride\indapamide,16.15,1877424,PROPRIETARY,,NotCurrent,,"(16, 40]",n
+sennoside a / b calcium,16.69,267741,"sennoside A&B, calcium salt",PIN,Active,"sennosides, USP","(16, 40]",y
+tears renewed,16.95,220190,PROPRIETARY,,NotCurrent,,"(16, 40]",
+vitamin d / calcium carbonate,17.15,215830,CALCIUM CARBONATE/VITAMIN D,MIN,NotCurrent,,"(16, 40]",
+tylenol extra strength,17.17,220573,PROPRIETARY,BN,NotCurrent,,"(16, 40]",
+vitamin b-6,17.65,684879,pyridoxine,IN,Active,pyridoxine,"(16, 40]",y
+toprol xl,18.12,220348,PROPRIETARY,BN,NotCurrent,,"(16, 40]",n
+detrol la,18.13,284712,PROPRIETARY,BN,NotCurrent,,"(16, 40]",n
+epoetin zeta,18.73,758494,Epoetina dseta,,NotCurrent,,"(16, 40]",y
+efavirenz / emtricitabine / tenofovir disoproxil fumarate,26.29,2462577,PROPRIETARY,,NotCurrent,,"(16, 40]",n
