@@ -1,26 +1,13 @@
 """RxNorm lookups from a fixture cache: real RxNav responses saved in
 tests/fixtures/rxnorm_responses.json. These tests never call the live API."""
 
-import json
-from pathlib import Path
-
 import pytest
-
-from kidneyharm.rxnorm import RxNormClient
-
-FIXTURE = Path(__file__).parent / "fixtures" / "rxnorm_responses.json"
 
 
 @pytest.fixture
-def client(tmp_path):
-    """An offline client whose cache holds only the fixture responses."""
-    c = RxNormClient(tmp_path / "rxnorm.sqlite", offline=True)
-    rows = json.loads(FIXTURE.read_text())
-    c.db.executemany(
-        "INSERT INTO responses VALUES (?, ?, ?, 'fixture')",
-        [(r["endpoint"], r["query"], r["body"]) for r in rows],
-    )
-    return c
+def client(rxnorm_client):
+    """The shared offline client from conftest.py."""
+    return rxnorm_client
 
 
 def test_exact_match_brand_rolls_up_to_ingredient(client):

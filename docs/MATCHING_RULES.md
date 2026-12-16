@@ -49,6 +49,31 @@ Columns on every matched row: `drug_rxcui` (the concept the rule matched),
 `matched_on`. Linking across sources uses `ingredient_rxcuis`, so the brand
 Januvia and the ingredient sitagliptin end up on the same ingredient.
 
+## Examples
+
+Real names from run `20261202T063948Z-24b420`. Each one is a test in
+`tests/test_matching.py`, run against the saved RxNav responses in
+`tests/fixtures/rxnorm_responses.json`.
+
+**Matched**
+
+| Raw name | Cleaned | Outcome | Matched concept | Ingredient(s) | Why |
+|---|---|---|---|---|---|
+| `FUROSEMIDE.` | furosemide | `ingredient_exact` (1.0) | 4603 furosemide (`IN`) | furosemide | Tier 1: the cleaned name is an RxNorm ingredient |
+| `JANUVIA` | januvia | `rxnorm_exact` (0.95) | 638596 Januvia (`BN`) | sitagliptin | Tier 2: **a brand name that matched**, rolled up to its ingredient |
+| `METFORMIN HYDROCHLORIDE.` | metformin hydrochloride | `rxnorm_exact` (0.95) | 235743 metformin hydrochloride (`PIN`) | metformin | Tier 2: exact match on a salt, so not tier 1 |
+| `SANDIMMUN` | sandimmun | `rxnorm_approx` (0.8) | 202816 Sandimmune (`BN`) | cyclosporine | Tier 3: European spelling of the brand, score 13.8 ≥ 12 |
+| `INEXIUM [ESOMEPRAZOLE SODIUM]` | inexium | `rxnorm_exact` (0.95) on `esomeprazole sodium` | 1294569 esomeprazole sodium (`PIN`) | esomeprazole | `inexium` → Nexium scores only 8.26, so the bracket fallback is tried and matches in tier 2 |
+
+**Not matched → quarantine as `UNKNOWN_DRUG`**
+
+| Raw name | Cleaned | Why |
+|---|---|---|
+| `LASILIX` | lasilix | **A name that didn't match:** French brand of furosemide; RxNav has no candidate at all |
+| `PEPCID AC` | pepcid ac | Candidate scores 15.2 but is `PROPRIETARY` / `NotCurrent` with no ingredients |
+| `LORTAB` | lortab | Real retired US brand (acetaminophen + hydrocodone), found through RxNav history, but the approximate score is 8.37 < 12. This is the threshold's cost |
+| `HYDROCODONE BITARTRATE AND ACETAMINOPHEN` | hydrocodone bitartrate / acetaminophen | Combination; the whole string has no candidate with ingredients (see Known limitations) |
+
 ## Choosing the approximate threshold
 
 RxNav's approximate score is a relevance number, not a percentage, and NLM

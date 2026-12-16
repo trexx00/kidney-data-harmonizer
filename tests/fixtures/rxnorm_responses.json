@@ -108,5 +108,95 @@
   "endpoint": "rxcui/144254/historystatus.json",
   "query": "{}",
   "body": "{\"rxcuiStatusHistory\":{\"metaData\":{\"status\":\"Obsolete\",\"source\":\"RXNORM\",\"releaseStartDate\":\"042005\",\"releaseEndDate\":\"\",\"isCurrent\":\"NO\",\"activeStartDate\":\"042005\",\"activeEndDate\":\"062026\",\"remappedDate\":\"\"},\"attributes\":{\"rxcui\":\"144254\",\"name\":\"Lortab\",\"tty\":\"BN\",\"isMultipleIngredient\":\"YES\",\"isBranded\":\"YES\"},\"definitionalFeatures\":{},\"pack\":{},\"derivedConcepts\":{\"ingredientConcept\":[{\"ingredientRxcui\":\"161\",\"ingredientName\":\"acetaminophen\"},{\"ingredientRxcui\":\"5489\",\"ingredientName\":\"hydrocodone\"}]}}}"
+ },
+ {
+  "endpoint": "rxcui.json",
+  "query": "{\"name\": \"furosemide\"}",
+  "body": "{\"idGroup\":{\"rxnormId\":[\"4603\"]}}"
+ },
+ {
+  "endpoint": "rxcui/4603/properties.json",
+  "query": "{}",
+  "body": "{\"properties\":{\"rxcui\":\"4603\",\"name\":\"furosemide\",\"synonym\":\"\",\"tty\":\"IN\",\"language\":\"ENG\",\"suppress\":\"N\",\"umlscui\":\"\"}}"
+ },
+ {
+  "endpoint": "rxcui/4603/related.json",
+  "query": "{\"tty\": \"IN\"}",
+  "body": "{\"relatedGroup\":{\"rxcui\":null,\"conceptGroup\":[{\"tty\":\"IN\",\"conceptProperties\":[{\"rxcui\":\"4603\",\"name\":\"furosemide\",\"synonym\":\"\",\"tty\":\"IN\",\"language\":\"ENG\",\"suppress\":\"N\",\"umlscui\":\"\"}]}]}}"
+ },
+ {
+  "endpoint": "rxcui.json",
+  "query": "{\"name\": \"sandimmun\"}",
+  "body": "{\"idGroup\":{}}"
+ },
+ {
+  "endpoint": "approximateTerm.json",
+  "query": "{\"maxEntries\": 1, \"term\": \"sandimmun\"}",
+  "body": "{\"approximateGroup\":{\"inputTerm\":null,\"candidate\":[{\"rxcui\":\"202816\",\"rxaui\":\"1136714\",\"score\":\"13.798409461975098\",\"rank\":\"1\",\"name\":\"Sandimmune\",\"source\":\"RXNORM\"},{\"rxcui\":\"202816\",\"rxaui\":\"3808661\",\"score\":\"13.798409461975098\",\"rank\":\"1\",\"source\":\"MMSL\"}]}}"
+ },
+ {
+  "endpoint": "rxcui/202816/properties.json",
+  "query": "{}",
+  "body": "{\"properties\":{\"rxcui\":\"202816\",\"name\":\"Sandimmune\",\"synonym\":\"\",\"tty\":\"BN\",\"language\":\"ENG\",\"suppress\":\"N\",\"umlscui\":\"\"}}"
+ },
+ {
+  "endpoint": "rxcui/202816/related.json",
+  "query": "{\"tty\": \"IN\"}",
+  "body": "{\"relatedGroup\":{\"rxcui\":null,\"conceptGroup\":[{\"tty\":\"IN\",\"conceptProperties\":[{\"rxcui\":\"3008\",\"name\":\"cyclosporine\",\"synonym\":\"\",\"tty\":\"IN\",\"language\":\"ENG\",\"suppress\":\"N\",\"umlscui\":\"\"}]}]}}"
+ },
+ {
+  "endpoint": "rxcui.json",
+  "query": "{\"name\": \"esomeprazole sodium\"}",
+  "body": "{\"idGroup\":{\"rxnormId\":[\"1294569\"]}}"
+ },
+ {
+  "endpoint": "rxcui/1294569/properties.json",
+  "query": "{}",
+  "body": "{\"properties\":{\"rxcui\":\"1294569\",\"name\":\"esomeprazole sodium\",\"synonym\":\"\",\"tty\":\"PIN\",\"language\":\"ENG\",\"suppress\":\"N\",\"umlscui\":\"\"}}"
+ },
+ {
+  "endpoint": "rxcui/1294569/related.json",
+  "query": "{\"tty\": \"IN\"}",
+  "body": "{\"relatedGroup\":{\"rxcui\":null,\"conceptGroup\":[{\"tty\":\"IN\",\"conceptProperties\":[{\"rxcui\":\"283742\",\"name\":\"esomeprazole\",\"synonym\":\"\",\"tty\":\"IN\",\"language\":\"ENG\",\"suppress\":\"N\",\"umlscui\":\"\"}]}]}}"
+ },
+ {
+  "endpoint": "rxcui.json",
+  "query": "{\"name\": \"pepcid ac\"}",
+  "body": "{\"idGroup\":{}}"
+ },
+ {
+  "endpoint": "approximateTerm.json",
+  "query": "{\"maxEntries\": 1, \"term\": \"pepcid ac\"}",
+  "body": "{\"approximateGroup\":{\"inputTerm\":null,\"candidate\":[{\"rxcui\":\"152211\",\"rxaui\":\"1001587\",\"score\":\"15.173585891723633\",\"rank\":\"1\",\"source\":\"MMSL\"}]}}"
+ },
+ {
+  "endpoint": "rxcui/152211/properties.json",
+  "query": "{}",
+  "body": "{}"
+ },
+ {
+  "endpoint": "rxcui/152211/historystatus.json",
+  "query": "{}",
+  "body": "{\"rxcuiStatusHistory\":{\"metaData\":{\"status\":\"NotCurrent\",\"source\":\"MMSL\",\"releaseStartDate\":\"042005\",\"releaseEndDate\":\"\",\"isCurrent\":\"NO\",\"activeStartDate\":\"\",\"activeEndDate\":\"\",\"remappedDate\":\"\"},\"attributes\":{\"rxcui\":\"152211\",\"name\":\"PROPRIETARY\",\"tty\":\"BN\",\"isMultipleIngredient\":\"\",\"isBranded\":\"\"},\"definitionalFeatures\":{},\"pack\":{},\"derivedConcepts\":{}}}"
+ },
+ {
+  "endpoint": "rxcui.json",
+  "query": "{\"name\": \"hydrocodone bitartrate / acetaminophen\"}",
+  "body": "{\"idGroup\":{}}"
+ },
+ {
+  "endpoint": "approximateTerm.json",
+  "query": "{\"maxEntries\": 1, \"term\": \"hydrocodone bitartrate / acetaminophen\"}",
+  "body": "{\"approximateGroup\":{\"inputTerm\":null,\"candidate\":[{\"rxcui\":\"214964\",\"rxaui\":\"8702995\",\"score\":\"15.300108264923097\",\"rank\":\"1\",\"source\":\"MMSL\"}]}}"
+ },
+ {
+  "endpoint": "rxcui/214964/properties.json",
+  "query": "{}",
+  "body": "{}"
+ },
+ {
+  "endpoint": "rxcui/214964/historystatus.json",
+  "query": "{}",
+  "body": "{\"rxcuiStatusHistory\":{\"metaData\":{\"status\":\"NotCurrent\",\"source\":\"MMSL\",\"releaseStartDate\":\"042005\",\"releaseEndDate\":\"\",\"isCurrent\":\"NO\",\"activeStartDate\":\"\",\"activeEndDate\":\"\",\"remappedDate\":\"\"},\"attributes\":{\"rxcui\":\"214964\",\"name\":\"PROPRIETARY\",\"tty\":\"\",\"isMultipleIngredient\":\"\",\"isBranded\":\"\"},\"definitionalFeatures\":{},\"pack\":{},\"derivedConcepts\":{}}}"
  }
 ]
