@@ -24,6 +24,9 @@ class Trial(Provenance):
     title: str
     overall_status: Optional[str] = None
     start_date: Optional[date] = None
+    # ClinicalTrials.gov sometimes gives only a month ('2006-01'); start_date is
+    # then the 1st of that month and this says so.
+    start_date_precision: Optional[Literal["day", "month"]] = None
     conditions: list[str] = []
 
 
@@ -79,3 +82,28 @@ class ReportedDrug(Provenance):
     safetyreportid: str
     drug_name_raw: str
     drug_role: Literal["suspect", "concomitant", "interacting"]
+
+# --- matched drugs (Session 3) ---------------------------------------------------
+# Rules in docs/MATCHING_RULES.md. Only rows that matched are curated; the rest
+# go to quarantine with reason UNKNOWN_DRUG or NON_DRUG_INTERVENTION.
+
+class DrugMatch(BaseModel):
+    drug_name_clean: str
+    matched_on: str                     # the string that matched: clean name or bracket text
+    drug_rxcui: str
+    match_method: Literal["ingredient_exact", "rxnorm_exact", "rxnorm_approx"]
+    match_confidence: float = Field(ge=0, le=1)
+    approx_score: Optional[float] = None
+    rxnorm_name: Optional[str] = None
+    rxnorm_tty: Optional[str] = None
+    rxnorm_status: Optional[str] = None
+    ingredient_rxcuis: list[str] = Field(min_length=1)
+    ingredient_names: list[str] = Field(min_length=1)
+
+
+class MatchedTrialIntervention(TrialIntervention, DrugMatch):
+    pass
+
+
+class MatchedReportedDrug(ReportedDrug, DrugMatch):
+    pass

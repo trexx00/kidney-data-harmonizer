@@ -33,7 +33,7 @@ The raw tables also carry:
 | `_record_index` | The record's position in that page |
 | `_item_index` | Child rows only (interventions, drugs, reactions): position within the parent record |
 
-Later, normalized tables will add `drug_rxcui`, `match_method` and `match_confidence` (Session 3).
+Matched drug rows also carry `drug_rxcui`, `match_method` and `match_confidence`; see [Matched drugs](#matched-drugs).
 
 ## Entities
 
@@ -85,6 +85,48 @@ One row per drug on a FAERS report. Source: `faers_drugs`.
 | `safetyreportid` (key) | text | `safetyreportid` | Links to `AdverseEventReport` |
 | `drug_name_raw` (key) | text | `medicinalproduct` | Kept exactly as typed by the reporter; brand or generic, any language (#1, #2, #11) |
 | `drug_role` (key) | `"suspect"`, `"concomitant"` or `"interacting"` | `drugcharacterization` | Raw codes are `1`, `2`, `3` |
+
+### Matched drugs
+
+`TrialIntervention` and `ReportedDrug` rows are curated only when the drug
+matched RxNorm (models `MatchedTrialIntervention` and `MatchedReportedDrug`).
+They add these fields; the rules are in `MATCHING_RULES.md`.
+
+| Field | Type | Notes |
+|---|---|---|
+| `drug_name_clean` | text | Output of `clean_drug_name()` |
+| `matched_on` | text | The string that matched: the clean name, or generic name from brackets |
+| `drug_rxcui` | text | RxNorm concept the rule matched (brand, salt, ingredient, ...) |
+| `match_method` | `ingredient_exact`, `rxnorm_exact` or `rxnorm_approx` | Which tier matched |
+| `match_confidence` | number 0–1 | Fixed per tier (1.0 / 0.95 / 0.8); an ordering, not a probability |
+| `approx_score` | number, optional | RxNav's approximate score, tier 3 only |
+| `rxnorm_name`, `rxnorm_tty`, `rxnorm_status` | text, optional | Name, term type and status of the matched concept |
+| `ingredient_rxcuis`, `ingredient_names` | list of text, at least one | Active ingredient(s); used to link drugs across sources |
+
+## Quarantine
+
+Rows that fail are not dropped: they go to `quarantine.parquet` with the raw
+row kept as JSON. Code: `src/kidneyharm/curate.py`.
+
+| Field | Notes |
+|---|---|
+| `entity` | `trial`, `trial_intervention`, `adverse_event_report` or `reported_drug` |
+| `source`, `source_record_id`, `run_id` | Provenance, as above |
+| `reason_code` | One of the codes below |
+| `reason_detail` | Short human-readable explanation, such as `type DEVICE` |
+| `raw_record` | The whole raw-table row as JSON text |
+
+| `reason_code` | Meaning |
+|---|---|
+| `MISSING_ID` | No usable record ID |
+| `BAD_DATE` | A date that cannot be parsed |
+| `UNKNOWN_DRUG` | No RxNorm match under the matching rules |
+| `NON_DRUG_INTERVENTION` | Trial intervention that is not a drug or biological (behavioral, device, dietary, procedure, ...), or a placebo/sham |
+| `DUPLICATE_REPORT` | An older or repeated copy of a FAERS report; the highest `safetyreportversion` is kept, the first copy on a tie |
+| `INVALID_FIELD` | Any other validation failure |
+
+A report's drugs and a trial's interventions follow their parent into
+quarantine with the parent's reason code.
 
 ## Field naming rules
 

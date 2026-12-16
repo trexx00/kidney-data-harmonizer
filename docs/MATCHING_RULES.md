@@ -123,7 +123,9 @@ trial names here are placebos or study labels; Step 4 quarantines those as
 
 - Combination names are only tried as a whole string. Matching each part
   separately would link names like `HYDROCODONE BITARTRATE AND ACETAMINOPHEN`.
-- Manufacturer tags such as `^TEVA^` in `ATORVASTATIN ^TEVA^` are not removed
-  by the cleaner yet.
+- A manufacturer name written between carets is not removed by the cleaner
+  (`ATORVASTATIN ^TEVA^` → `atorvastatin ^teva^`). Only one entry in this run
+  has one, so there is no rule for it yet. Manufacturer names in brackets,
+  such as `(MYLAN)`, are already removed with the other bracketed text.
 - Non-US brands depend on RxNorm. A national drug vocabulary would be needed
   to go further.
