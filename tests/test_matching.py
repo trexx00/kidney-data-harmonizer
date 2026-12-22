@@ -2,6 +2,7 @@
 Each case is one of the documented examples; none calls the live API."""
 
 import pytest
+from pydantic import ValidationError
 
 from kidneyharm import matching
 from kidneyharm.matching import match_clean_name, match_raw_name
@@ -67,3 +68,44 @@ def test_unknown_drug(rxnorm_client, raw, why):
 def test_nothing_left_after_cleaning(rxnorm_client):
     m = match_raw_name("(UNSPECIFIED)", rxnorm_client)
     assert m == {"drug_name_clean": None, "matched_on": None, "reason_code": "UNKNOWN_DRUG"}
+
+
+@pytest.mark.parametrize("separator", [" / ", " ; ", "\\"])
+def test_approximate_combination_is_rejected_even_with_bracket_fallback(rxnorm_client, separator):
+    class Client:
+        def lookup(self, name):
+            if name == "furosemide":
+                return rxnorm_client.lookup(name)
+            return {"concept": {"name": "leflunomide", "tty": "IN", "status": "Active"},
+                    "ingredients": [{"rxcui": "27169", "name": "leflunomide"}],
+                    "exact_rxcui": None, "approx_rxcui": "27169", "approx_score": 13.49}
+
+    raw = f"leflunomide{separator}prednisone{separator}d [FUROSEMIDE]"
+    assert match_raw_name(raw, Client())["reason_code"] == "UNKNOWN_DRUG"
+
+
+def test_exact_combination_still_matches():
+    class Client:
+        def lookup(self, name):
+            return {"concept": {"name": name, "tty": "MIN", "status": "Active"},
+                    "ingredients": [{"rxcui": "1", "name": "a"}, {"rxcui": "2", "name": "b"}],
+                    "exact_rxcui": "3", "approx_rxcui": None, "approx_score": None}
+
+    assert match_raw_name("a / b", Client())["ingredient_names"] == ["a", "b"]
+
+
+def test_bracket_only_name_validates(rxnorm_client):
+    from kidneyharm.schema import MatchedReportedDrug
+
+    match = match_raw_name("[FUROSEMIDE]", rxnorm_client)
+    assert match.pop("reason_code") is None
+    row = MatchedReportedDrug(
+        source="openfda", source_record_id="1", retrieved_at="2026-12-02T06:39:48Z",
+        run_id="r", transform_version="0.1.0", safetyreportid="1",
+        drug_name_raw="[FUROSEMIDE]", drug_role="suspect", **match,
+    )
+    assert row.drug_name_clean is None
+    assert row.matched_on == "furosemide"
+    with pytest.raises(ValidationError) as exc:
+        MatchedReportedDrug(**row.model_dump(exclude={"matched_on"}))
+    assert "matched_on" in str(exc.value)

@@ -130,3 +130,17 @@ def test_empty_curated_tables_replace_stale_files(tmp_path, monkeypatch):
         assert result.num_rows == 0
         assert result.column_names == list(model.model_fields)
         assert all(not field.type.equals(pa.null()) for field in result.schema)
+
+
+def test_curated_output_preserves_nonempty_values(tmp_path, monkeypatch):
+    report = AdverseEventReport(**PROV, safetyreportid="1", received_date="20140312",
+                                reaction_terms=["reaction"])
+    monkeypatch.setattr(curate, "ROOT", tmp_path)
+    monkeypatch.setattr(curate, "CURATED_DIR", tmp_path / "curated")
+    monkeypatch.setattr(curate, "RxNormClient", lambda: type("Client", (), {"live_calls": 0})())
+    monkeypatch.setattr(curate, "curate_ctgov", lambda *args: None)
+    monkeypatch.setattr(curate, "curate_faers",
+                        lambda run_dir, cur, client: cur.keep("adverse_event_reports", report))
+    curate.main(["r"])
+    result = pq.read_table(tmp_path / "curated" / "r" / "adverse_event_reports.parquet")
+    assert result.to_pylist() == [report.model_dump()]

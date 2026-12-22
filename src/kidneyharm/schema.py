@@ -88,7 +88,7 @@ class ReportedDrug(Provenance):
 # go to quarantine with reason UNKNOWN_DRUG or NON_DRUG_INTERVENTION.
 
 class DrugMatch(BaseModel):
-    drug_name_clean: str
+    drug_name_clean: Optional[str]
     matched_on: str                     # the string that matched: clean name or bracket text
     drug_rxcui: str
     match_method: Literal["ingredient_exact", "rxnorm_exact", "rxnorm_approx"]

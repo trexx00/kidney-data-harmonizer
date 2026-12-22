@@ -24,7 +24,7 @@ lookups and cache), `src/kidneyharm/normalize.py` (name cleaning).
 |---|---|---|---|
 | 1 | `ingredient_exact` | RxNorm exact match (`rxcui.json?name=`) on the cleaned name, and the concept is an ingredient (term type `IN`) whose name equals the cleaned name | 1.0 |
 | 2 | `rxnorm_exact` | Any other RxNorm exact match on the cleaned name: brand (`BN`), salt (`PIN`), combination (`MIN`), product | 0.95 |
-| 3 | `rxnorm_approx` | RxNorm approximate match (`approximateTerm.json`), accepted only if the score is **≥ 12** | 0.8 |
+| 3 | `rxnorm_approx` | RxNorm approximate match (`approximateTerm.json`) for a single-component name, accepted only if the score is **≥ 12** | 0.8 |
 | — | *(none)* | Anything else → quarantine with reason `UNKNOWN_DRUG` | — |
 
 Applies to every tier:
@@ -37,7 +37,10 @@ Applies to every tier:
 - **Bracket fallback.** If the cleaned name fails all three tiers, the
   generic name FAERS often puts in brackets is tried next, through the same
   tiers: `INEXIUM [ESOMEPRAZOLE SODIUM]` → `esomeprazole sodium`. The column
-  `matched_on` records which string matched.
+  `matched_on` records which string matched. For combination names, bracket
+  fallback is not used because it may omit components.
+- Approximate combination matches are quarantined: a score alone cannot
+  establish that every component is represented in the ingredient links.
 
 `match_confidence` is a fixed value per tier. It orders the methods by how much
 to trust them; it is **not a probability**. The approximate score is kept in
@@ -96,12 +99,14 @@ Labelled rows with ingredients (39 of 70):
 | 6–8 | 3 | 2 | 0.60 |
 | 8–10 | 5 | 1 | 0.83 |
 | 10–12 | 2 | 3 | 0.40 |
-| 12–14 | 9 | 0 | 1.00 |
+| 12–14 | 8 | 1 | 0.89 |
 | 14–16 | 6 | 0 | 1.00 |
 | 16+ | 2 | 0 | 1.00 |
 
-Every labelled match at 12 or above was correct (17 of 17); below 12 only 12
-of 22 were. Wrong matches below 12 include `kivexa` → minoxidil,
+At 12 or above, 16 of 17 labelled matches were correct; the exception was
+`leflunomide / prednisone / d` → leflunomide, which omits prednisone and is
+now rejected by the combination rule. Below 12, 12 of 22 were correct.
+Wrong matches below 12 include `kivexa` → minoxidil,
 `lendormin` → Tenormin (atenolol) and `prothiazine` → pipothiazine.
 
 **Threshold: 12.** The cost is some correct matches below 12 that are now
@@ -110,7 +115,7 @@ For data other people will use, a missing link is better than a wrong one.
 
 Caveats:
 
-- The sample is small: 5–9 labelled rows per band. 17/17 above 12 does not
+- The sample is small: 5–9 labelled rows per band. 16/17 above 12 does not
   mean every match above 12 is right.
 - Labels need drug knowledge (many names are non-US brands) and were made by
   one person.
@@ -118,6 +123,8 @@ Caveats:
   higher. The threshold should be rechecked if the queries or the data change.
 
 ## Results on run `20261202T063948Z-24b420`
+
+These counts predate the rule rejecting approximate combination matches.
 
 Distinct raw drug names (FAERS + trial DRUG/BIOLOGICAL interventions): 1,868.
 
@@ -146,7 +153,7 @@ trial names here are placebos or study labels; Step 4 quarantines those as
 
 ## Known limitations
 
-- Combination names are only tried as a whole string. Matching each part
+- Combination names are only tried as a whole string and require an exact match. Matching each part
   separately would link names like `HYDROCODONE BITARTRATE AND ACETAMINOPHEN`.
 - A manufacturer name written between carets is not removed by the cleaner
   (`ATORVASTATIN ^TEVA^` → `atorvastatin ^teva^`). Only one entry in this run

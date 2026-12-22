@@ -3,8 +3,8 @@
 Usage (from the repo root, after `python -m kidneyharm.rxnorm` has filled the cache):
     python scripts/sample_approx.py
 
-Reads only the local cache (offline client, no API calls). Takes PER_BAND names
-from each approximate-score band, fixed seed so reruns give the same sample, and
+Reads only the local cache (offline client, no API calls). Takes up to PER_BAND
+names from each approximate-score band, fixed seed so reruns give the same sample, and
 writes data/cache/approx_sample.csv with an empty `correct` column. Fill it in
 with y/n; the share of y per band is the evidence for the Step 3 score cutoff.
 """
@@ -40,14 +40,12 @@ def main() -> None:
         }
         for r in rows
         if r["exact_rxcui"] is None and r["approx_rxcui"]
-    ])
+    ], columns=["name", "score", "rxcui", "matched", "tty", "status", "ingredients"])
     df["band"] = pd.cut(df["score"], BANDS)
 
-    sample = (
-        df.groupby("band", observed=True)
-        .sample(n=PER_BAND, random_state=SEED)
-        .sort_values("score")
-    )
+    groups = [group.sample(n=min(PER_BAND, len(group)), random_state=SEED)
+              for _, group in df.groupby("band", observed=True)]
+    sample = (pd.concat(groups) if groups else df.iloc[0:0].copy()).sort_values("score")
     sample["correct"] = ""
     sample.to_csv(OUT, index=False)
 

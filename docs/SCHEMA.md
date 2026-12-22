@@ -94,7 +94,7 @@ They add these fields; the rules are in `MATCHING_RULES.md`.
 
 | Field | Type | Notes |
 |---|---|---|
-| `drug_name_clean` | text | Output of `clean_drug_name()` |
+| `drug_name_clean` | text, optional | Output of `clean_drug_name()`; null for bracket-only names |
 | `matched_on` | text | The string that matched: the clean name, or generic name from brackets |
 | `drug_rxcui` | text | RxNorm concept the rule matched (brand, salt, ingredient, ...) |
 | `match_method` | `ingredient_exact`, `rxnorm_exact` or `rxnorm_approx` | Which tier matched |
