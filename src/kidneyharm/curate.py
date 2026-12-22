@@ -28,8 +28,13 @@ import json
 import re
 import sys
 from datetime import date
+from datetime import datetime
+from types import UnionType
+from typing import Literal, Union, get_args, get_origin
 
 import pandas as pd
+import pyarrow as pa
+import pyarrow.parquet as pq
 from pydantic import BaseModel, ValidationError
 
 from kidneyharm.flatten import ROOT, TABLES_DIR, TRANSFORM_VERSION, latest_run_id
@@ -194,10 +199,15 @@ def curate_faers(run_dir, cur: Curator, client: RxNormClient) -> None:
     drugs = pd.read_parquet(run_dir / "faers_drugs.parquet")
     key = ["_source_file", "_record_index"]         # one copy of one report in the raw pages
 
-    terms = (reactions.dropna(subset=["reactionmeddrapt"])
-             .groupby(key)["reactionmeddrapt"].apply(list).to_dict())
+    terms = {}
+    if "reactionmeddrapt" in reactions:
+        terms = (reactions.dropna(subset=["reactionmeddrapt"])
+                 .groupby(key)["reactionmeddrapt"].apply(list).to_dict())
 
     # Duplicates: keep the highest version; on a tie, the first copy retrieved.
+    for column in [*key, "safetyreportversion", "safetyreportid"]:
+        if column not in reports:
+            reports[column] = None
     reports["_version"] = pd.to_numeric(reports["safetyreportversion"], errors="coerce")
     ordered = reports.sort_values("_version", ascending=False, kind="stable")
     kept_copy = ordered.dropna(subset=["safetyreportid"]).drop_duplicates("safetyreportid")
@@ -215,14 +225,20 @@ def curate_faers(run_dir, cur: Curator, client: RxNormClient) -> None:
             failed[copy_key] = "DUPLICATE_REPORT"
             continue
         version = _value(row, "safetyreportversion")
+        try:
+            age = age_in_years(_value(row, "patient.patientonsetage"),
+                               _value(row, "patient.patientonsetageunit"))
+        except (ValueError, TypeError) as e:
+            cur.reject("adverse_event_report", row, rid, "INVALID_FIELD", f"age_years: {e}")
+            failed[copy_key] = "INVALID_FIELD"
+            continue
         fields = {
             **provenance(row, rid),
             "safetyreportid": rid,
             "received_date": _value(row, "receivedate"),
             "reaction_terms": terms.get(copy_key, []),
             "report_version": int(version) if version and version.isdigit() else None,
-            "age_years": age_in_years(_value(row, "patient.patientonsetage"),
-                                      _value(row, "patient.patientonsetageunit")),
+            "age_years": age,
         }
         code = cur.validate("adverse_event_reports", "adverse_event_report",
                             AdverseEventReport, fields, row, rid)
@@ -257,6 +273,20 @@ def _curate_drug(cur, client, table, entity, model_cls, row, record_id, name, fi
 
 # --- run -------------------------------------------------------------------------------
 
+def _arrow_type(annotation):
+    origin = get_origin(annotation)
+    if origin in (Union, UnionType):
+        return _arrow_type(next(arg for arg in get_args(annotation) if arg is not type(None)))
+    if origin is Literal:
+        return pa.string()
+    if origin is list:
+        return pa.list_(_arrow_type(get_args(annotation)[0]))
+    return {
+        str: pa.string(), int: pa.int64(), float: pa.float64(),
+        date: pa.date32(), datetime: pa.timestamp("us", tz="UTC"),
+    }[annotation]
+
+
 def main(argv: list[str] | None = None) -> None:
     argv = sys.argv[1:] if argv is None else argv
     run_id = argv[0] if argv else latest_run_id()
@@ -269,8 +299,15 @@ def main(argv: list[str] | None = None) -> None:
     curate_faers(run_dir, cur, client)
 
     print(f"run: {run_id} | RxNav live calls: {client.live_calls}")
-    for table, rows in sorted(cur.curated.items()):
-        pd.DataFrame(rows).to_parquet(out_dir / f"{table}.parquet", index=False)
+    models = {
+        "trials": Trial, "trial_interventions": MatchedTrialIntervention,
+        "adverse_event_reports": AdverseEventReport, "reported_drugs": MatchedReportedDrug,
+    }
+    for table, model in sorted(models.items()):
+        rows = cur.curated.get(table, [])
+        schema = pa.schema([(name, _arrow_type(field.annotation))
+                            for name, field in model.model_fields.items()])
+        pq.write_table(pa.Table.from_pylist(rows, schema=schema), out_dir / f"{table}.parquet")
         print(f"  curated {table:<24} {len(rows):>6}")
     quarantine = pd.DataFrame(cur.quarantine, columns=[
         "entity", "source", "source_record_id", "run_id", "reason_code", "reason_detail", "raw_record"])
