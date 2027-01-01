@@ -227,3 +227,5 @@ __marimo__/
 .venv/
 data/raw/
 data/raw_tables/
+data/cache/
+data/curated/
